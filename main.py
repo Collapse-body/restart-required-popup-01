@@ -32,20 +32,26 @@ LINE = (
 )
 
 
+def validate_line(line: str) -> None:
+    """Gate check: UTF-8, 1-199 characters, one line, not only whitespace."""
+    if not 1 <= len(line) <= 199:
+        raise SystemExit(f"line is {len(line)} characters, must be 1-199")
+    if line.strip() == "" or "\n" in line or "\r" in line:
+        raise SystemExit("line must be a single non-blank line")
+
+
 def main() -> None:
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
-    # Validate the gate before writing: UTF-8, 1-199 characters,
-    # one line, not only whitespace.
-    if not 1 <= len(LINE) <= 199:
-        raise SystemExit(f"line is {len(LINE)} characters, must be 1-199")
-    if LINE.strip() == "" or "\n" in LINE or "\r" in LINE:
-        raise SystemExit("line must be a single non-blank line")
+    validate_line(LINE)
+    if os.path.isdir(path):
+        raise SystemExit(f"output path is a directory: {path}")
     # No trailing newline: the file is exactly the line, 179 characters.
     with open(path, "w", encoding="utf-8") as f:
         f.write(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
